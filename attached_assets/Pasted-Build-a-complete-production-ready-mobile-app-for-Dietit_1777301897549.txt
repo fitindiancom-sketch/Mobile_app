@@ -1,0 +1,210 @@
+Build a complete production-ready mobile app for Dietitian & Nutritionist clients.
+
+IMPORTANT:
+This app is ONLY for clients (patients), not for admin or dietitians.
+
+The app must connect with an existing backend (Supabase database + APIs).
+
+Do NOT create dummy UI.
+Build fully functional app with real data flow.
+
+Use:
+
+* React Native (Expo)
+* Clean modern UI
+* API-based architecture (Supabase / backend endpoints)
+
+==================================================
+CORE FEATURES
+=============
+
+1. CLIENT LOGIN SYSTEM
+
+* Login using:
+
+  * Phone number OR email
+  * Password (auto-generated from admin system)
+* Secure authentication
+* Store session locally
+
+==================================================
+2. DASHBOARD SCREEN
+===================
+
+Show:
+
+* Client Name
+* Current Weight
+* Target Weight
+* Progress (weight loss/gain graph)
+* Plan status (Active / Pending / Completed)
+
+Sections:
+
+* Today's Diet Plan
+* Progress Summary
+* Reminder notifications
+
+==================================================
+3. DIET PLAN VIEW
+=================
+
+Display full diet plan exactly like PDF:
+
+PAGE STYLE UI:
+
+LEFT SIDE:
+
+* Must Do
+* Vegetables list
+* Fruits list
+* Water intake
+
+RIGHT SIDE:
+
+* Morning
+* Breakfast
+* Mid Meal
+* Lunch
+* Evening
+* Dinner
+* Optional section
+
+Features:
+
+* Scrollable
+* Clean readable layout
+* Highlight current meal
+
+==================================================
+4. MEAL PHOTO UPLOAD (CRITICAL FEATURE)
+=======================================
+
+Client must upload:
+
+* Breakfast photo
+* Lunch photo
+* Dinner photo
+
+Features:
+
+* Camera + Gallery upload
+* Upload to Cloudinary (or storage API)
+* Save URL in database
+* Tag with meal type + date
+
+Show:
+
+* Uploaded history
+* Daily tracking
+
+==================================================
+5. PROGRESS TRACKING
+====================
+
+Client can:
+
+* Enter daily weight
+* Add notes (optional)
+
+Display:
+
+* Weight history graph
+* Progress trend
+
+==================================================
+6. NOTIFICATIONS
+================
+
+Push notifications:
+
+* Meal reminders
+* Diet follow reminders
+* Water intake reminder
+* Plan renewal reminder
+
+==================================================
+7. PROFILE SECTION
+==================
+
+Show:
+
+* Name
+* Age
+* Height
+* Weight
+* Goal
+* Diet type
+
+Allow:
+
+* Edit limited fields (optional)
+
+==================================================
+8. PLAN STATUS LOGIC
+====================
+
+Show status:
+
+* Plan not started
+* Active
+* Few days followed then stopped
+* Not responding
+* Completed
+* Renewal due
+
+==================================================
+9. OFFLINE SUPPORT (OPTIONAL)
+=============================
+
+* Cache last diet plan
+* Show even without internet
+
+==================================================
+10. SECURITY
+============
+
+* Use secure API calls
+* No sensitive data exposed
+* Token-based authentication
+
+==================================================
+BACKEND INTEGRATION
+===================
+
+App must connect to:
+
+* Clients table
+* Diet plans
+* Diet plan meals
+* Photos
+* Progress logs
+
+==================================================
+UI REQUIREMENTS
+===============
+
+* Clean modern design
+* Mobile-first layout
+* Smooth navigation (tab-based)
+
+Tabs:
+
+* Home
+* Diet Plan
+* Upload
+* Progress
+* Profile
+
+==================================================
+OUTPUT REQUIRED
+===============
+
+* Full React Native app
+* Navigation setup
+* API integration
+* Upload system
+* Working screens
+
+Do NOT leave placeholders.
+Build real working app structure.

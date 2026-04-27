@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "EfC0NKFQIn8Ye2VRaLNeL"
+uri = "file://artifacts/dietit/assets/images/icon.png"
+type = "image"
+title = "dietit app icon"

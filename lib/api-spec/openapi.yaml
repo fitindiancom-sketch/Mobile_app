@@ -3,20 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Dietit Client App API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Client authentication
+  - name: me
+    description: Authenticated client endpoints
+  - name: storage
+    description: Object storage endpoints
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,214 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with phone or email + password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout the current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get the authenticated client's profile
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+    patch:
+      operationId: updateMe
+      tags: [me]
+      summary: Update editable profile fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Client"
+
+  /me/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [me]
+      summary: Get dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /me/diet-plan:
+    get:
+      operationId: getMyDietPlan
+      tags: [me]
+      summary: Get the active diet plan with all sections
+      responses:
+        "200":
+          description: Diet plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DietPlan"
+
+  /me/photos:
+    get:
+      operationId: listMyPhotos
+      tags: [me]
+      summary: List meal photos
+      parameters:
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        "200":
+          description: Photos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MealPhoto"
+    post:
+      operationId: createMealPhoto
+      tags: [me]
+      summary: Save uploaded meal photo metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMealPhotoBody"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealPhoto"
+
+  /me/progress:
+    get:
+      operationId: listMyProgress
+      tags: [me]
+      summary: List weight/progress logs
+      responses:
+        "200":
+          description: Progress logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressLog"
+    post:
+      operationId: createProgressLog
+      tags: [me]
+      summary: Add a daily weight log
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProgressLogBody"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressLog"
+
+  /me/reminders:
+    get:
+      operationId: listMyReminders
+      tags: [me]
+      summary: List reminders for today
+      responses:
+        "200":
+          description: Reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reminder"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlBody"
+      responses:
+        "200":
+          description: Upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestUploadUrlResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +244,327 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required: [ok]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    LoginBody:
+      type: object
+      properties:
+        identifier:
+          type: string
+          description: Phone number or email
+          minLength: 3
+        password:
+          type: string
+          minLength: 1
+      required: [identifier, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        client:
+          $ref: "#/components/schemas/Client"
+      required: [token, client]
+
+    PlanStatus:
+      type: string
+      enum: [not_started, active, stopped, not_responding, completed, renewal_due]
+
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        age:
+          type: integer
+          nullable: true
+        heightCm:
+          type: number
+          nullable: true
+        currentWeightKg:
+          type: number
+          nullable: true
+        targetWeightKg:
+          type: number
+          nullable: true
+        startWeightKg:
+          type: number
+          nullable: true
+        goal:
+          type: string
+          nullable: true
+        dietType:
+          type: string
+          nullable: true
+        planStatus:
+          $ref: "#/components/schemas/PlanStatus"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, planStatus, createdAt]
+
+    UpdateMeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        heightCm:
+          type: number
+        currentWeightKg:
+          type: number
+        targetWeightKg:
+          type: number
+        goal:
+          type: string
+        dietType:
+          type: string
+
+    MealType:
+      type: string
+      enum: [morning, breakfast, mid_meal, lunch, evening, dinner, optional]
+
+    DietPlanItem:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        time:
+          type: string
+          nullable: true
+      required: [title]
+
+    DietPlanSection:
+      type: object
+      properties:
+        mealType:
+          $ref: "#/components/schemas/MealType"
+        time:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DietPlanItem"
+      required: [mealType, items]
+
+    DietPlan:
+      type: object
+      properties:
+        id:
+          type: string
+        clientId:
+          type: string
+        status:
+          $ref: "#/components/schemas/PlanStatus"
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        mustDo:
+          type: array
+          items:
+            type: string
+        vegetables:
+          type: array
+          items:
+            type: string
+        fruits:
+          type: array
+          items:
+            type: string
+        waterIntakeLiters:
+          type: number
+          nullable: true
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/DietPlanSection"
+      required: [id, clientId, status, mustDo, vegetables, fruits, sections]
+
+    MealPhoto:
+      type: object
+      properties:
+        id:
+          type: string
+        mealType:
+          $ref: "#/components/schemas/MealType"
+        date:
+          type: string
+          format: date
+        photoUrl:
+          type: string
+        objectPath:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, mealType, date, photoUrl, objectPath, createdAt]
+
+    CreateMealPhotoBody:
+      type: object
+      properties:
+        mealType:
+          $ref: "#/components/schemas/MealType"
+        date:
+          type: string
+          format: date
+        objectPath:
+          type: string
+        notes:
+          type: string
+      required: [mealType, date, objectPath]
+
+    ProgressLog:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date
+        weightKg:
+          type: number
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, date, weightKg, createdAt]
+
+    CreateProgressLogBody:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        weightKg:
+          type: number
+        notes:
+          type: string
+      required: [date, weightKg]
+
+    DashboardSummary:
+      type: object
+      properties:
+        client:
+          $ref: "#/components/schemas/Client"
+        progress:
+          type: object
+          properties:
+            startWeightKg:
+              type: number
+              nullable: true
+            currentWeightKg:
+              type: number
+              nullable: true
+            targetWeightKg:
+              type: number
+              nullable: true
+            changeKg:
+              type: number
+              nullable: true
+            progressPercent:
+              type: number
+              nullable: true
+          required: []
+        todayPhotos:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealPhoto"
+        recentProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgressLog"
+        currentMeal:
+          allOf:
+            - $ref: "#/components/schemas/DietPlanSection"
+          nullable: true
+        nextMeal:
+          allOf:
+            - $ref: "#/components/schemas/DietPlanSection"
+          nullable: true
+      required: [client, progress, todayPhotos, recentProgress]
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [meal, water, weight, plan_renewal]
+        title:
+          type: string
+        body:
+          type: string
+          nullable: true
+        time:
+          type: string
+          nullable: true
+      required: [id, kind, title]
+
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+      required: [name, size, contentType]
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          type: object
+          properties:
+            name:
+              type: string
+            size:
+              type: integer
+            contentType:
+              type: string
+          required: [name, size, contentType]
+      required: [uploadURL, objectPath, metadata]

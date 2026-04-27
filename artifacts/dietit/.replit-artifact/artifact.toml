@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Dietit - Client App"
+version = "1.0.0"
+id = "artifacts/dietit"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 18707
+
+[services.development]
+run = "pnpm --filter @workspace/dietit run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dietit", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/dietit", "run", "serve" ]
+
+[services.env]
+PORT = "18707"
+BASE_PATH = "/"
